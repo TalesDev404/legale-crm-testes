@@ -195,6 +195,32 @@ export const NAV_CATALOG = [
     sidebar: true,
   },
   {
+    // Radar de oportunidades do Legale (Bloco 2): renovação chegando, cliente
+    // esfriando, módulo que os parecidos usam, proposta sem resposta e negócio
+    // parado — cada alerta com o botão que resolve. Uso diário, por isso no
+    // sidebar.
+    href: "/app/oportunidades",
+    label: "Oportunidades",
+    description: "Renovações, clientes esfriando, upsell e propostas paradas — o que merece ação hoje.",
+    icon: "Lightbulb",
+    group: "crm",
+    section: "O dia a dia da venda",
+    sidebar: true,
+  },
+  {
+    // As regras que o CRM executa sozinho (follow-up de proposta, negócio
+    // parado, ganho → implantação, renovação). Configuração que se abre de vez
+    // em quando: fica no hub do CRM e no ⌘K, e a tela de Oportunidades aponta
+    // para ela.
+    href: "/app/rotinas",
+    label: "Rotinas automáticas",
+    description: "O que o CRM faz sozinho: cobra proposta, destrava negócio, abre implantação e renovação.",
+    icon: "FlowArrow",
+    group: "crm",
+    section: "Preparar a venda",
+    sidebar: false,
+  },
+  {
     // Saiu do sidebar quando Empresas entrou (Legale vende para empresas; a
     // pessoa é alcançada pela ficha da empresa). Fica no hub do CRM: a régua de
     // quatro itens no sidebar é a da dobra em 900px.

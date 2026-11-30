@@ -86,6 +86,10 @@ CRONS="
 7 * * * *|60|api/v1/cron/case-stale-watcher
 */30 * * * *|60|api/v1/cron/contact-phones
 17 * * * *|60|api/v1/cron/contact-proposals-watcher
+# ROTINAS DO LEGALE (follow-up de proposta, negócio parado, ganho → implantação,
+# renovação). De hora em hora: a menor regra é medida em dias, e cada uma é
+# idempotente — rodar de novo não duplica tarefa nem negócio.
+23 * * * *|120|api/v1/cron/legale-rotinas
 # O ANIVERSÁRIO. De hora em hora, e não uma vez ao dia, porque quem decide o
 # momento é o relógio de parede de CADA organização: a rodada só age naquela
 # cujo fuso marca a hora de parabenizar. Uma varredura diária em UTC felicitaria

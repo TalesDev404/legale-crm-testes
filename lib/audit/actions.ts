@@ -556,6 +556,10 @@ export const AUDIT_ACTIONS = [
   "customer_account.activity_logged",
   "customer_account.upsell_created",
   "customer_account.contact_roles_updated",
+  "radar.signal_dismissed",
+  "radar.action_taken",
+  "legale_routines.updated",
+  "legale_routines.run",
   "organization_member_area.updated",
 
   // As tarefas do CRM (migration 0210). Tarefa é combinado de trabalho entre

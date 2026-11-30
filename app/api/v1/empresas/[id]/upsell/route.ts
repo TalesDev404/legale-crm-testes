@@ -7,6 +7,7 @@ import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { requireSupportWrite } from "@/lib/impersonate/support";
 import { MODULOS_DO_LEGALE } from "@/lib/schemas/empresas";
+import { abrirNegocio, funilPadrao } from "@/lib/empresas/acoes-na-base";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -46,46 +47,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return fail("conflict", "A empresa já tem este módulo contratado.", 409, { requestId });
   }
 
-  const { data: funil } = await supabase
-    .from("crm_pipelines")
-    .select("id")
-    .eq("organization_id", org)
-    .eq("is_default", true)
-    .eq("is_archived", false)
-    .maybeSingle();
+  const funil = await funilPadrao(supabase, org);
   if (!funil) return fail("not_found", "Nenhum funil padrão configurado.", 404, { requestId });
 
-  const { data: etapa } = await supabase
-    .from("crm_stages")
-    .select("id")
-    .eq("organization_id", org)
-    .eq("pipeline_id", funil.id)
-    .eq("is_archived", false)
-    .eq("is_won", false)
-    .eq("is_lost", false)
-    .order("position")
-    .limit(1)
-    .maybeSingle();
-  if (!etapa) return fail("not_found", "O funil padrão não tem etapa aberta.", 404, { requestId });
-
-  const { data: lead, error } = await supabase
-    .from("crm_leads")
-    .insert({
-      organization_id: org,
-      pipeline_id: funil.id,
-      stage_id: etapa.id,
-      account_id: id,
-      title: `Upsell ${modulo.nome} · ${empresa.name}`.slice(0, 200),
-      status: "open",
-      currency: "BRL",
-      owner_user_id: (empresa.commercial_owner_user_id as string | null) ?? authz.user.id,
-      source: "upsell",
-      custom_fields: { modulos_interesse: [modulo.codigo], origem: "Cliente da base (upsell)" },
-      created_by_user_id: authz.user.id,
-    })
-    .select("id")
-    .single();
-  if (error || !lead) return fail("internal_error", "Erro ao criar o negócio.", 500, { requestId });
+  const criado = await abrirNegocio(supabase, {
+    orgId: org,
+    pipelineId: funil.id,
+    titulo: `Upsell ${modulo.nome} · ${empresa.name}`,
+    accountId: id,
+    ownerUserId: (empresa.commercial_owner_user_id as string | null) ?? authz.user.id,
+    source: "upsell",
+    customFields: { modulos_interesse: [modulo.codigo], origem: "Cliente da base (upsell)" },
+    criadoPor: authz.user.id,
+  });
+  if (!criado.ok) return fail("internal_error", "Erro ao criar o negócio.", 500, { requestId });
+  const lead = criado.valor;
 
   await audit({
     organizationId: org,

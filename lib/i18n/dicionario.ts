@@ -472,6 +472,8 @@ export const DICIONARIO: Traducoes = {
   Conexões: { es: "Conexiones" },
   Webhooks: { es: "Webhooks" },
   Empresas: { es: "Empresas" },
+  Oportunidades: { es: "Oportunidades" },
+  "Rotinas automáticas": { es: "Rutinas automáticas" },
   "Painel gerencial": { es: "Panel gerencial" },
   "Dia a dia": { es: "Día a día" },
   Desempenho: { es: "Rendimiento" },
