@@ -62,11 +62,28 @@ export interface NovoNegocio {
   externalId?: string | null;
   customFields: Record<string, unknown>;
   valueCents?: number | null;
+  descricao?: string | null;
+  /** Etapa de entrada pelo slug (ex.: `apresentacao_agendada`); sem ela, ou se não existir, a primeira aberta. */
+  etapaSlug?: string | null;
   criadoPor: string | null;
 }
 
+async function etapaPorSlug(db: SupabaseClient, orgId: string, pipelineId: string, slug: string): Promise<string | null> {
+  const { data } = await db
+    .from("crm_stages")
+    .select("id")
+    .eq("organization_id", orgId)
+    .eq("pipeline_id", pipelineId)
+    .eq("slug", slug)
+    .eq("is_archived", false)
+    .maybeSingle();
+  return (data as { id: string } | null)?.id ?? null;
+}
+
 export async function abrirNegocio(db: SupabaseClient, n: NovoNegocio): Promise<Resultado<{ id: string }>> {
-  const etapa = await primeiraEtapaAberta(db, n.orgId, n.pipelineId);
+  const etapa =
+    (n.etapaSlug ? await etapaPorSlug(db, n.orgId, n.pipelineId, n.etapaSlug) : null) ??
+    (await primeiraEtapaAberta(db, n.orgId, n.pipelineId));
   if (!etapa) return { ok: false, erro: "O funil não tem etapa aberta." };
 
   const { data, error } = await db
@@ -81,6 +98,7 @@ export async function abrirNegocio(db: SupabaseClient, n: NovoNegocio): Promise<
       status: "open",
       currency: "BRL",
       value_cents: n.valueCents ?? null,
+      description: n.descricao ?? null,
       owner_user_id: n.ownerUserId,
       owner_kind: n.ownerUserId ? "user" : null,
       source: n.source,

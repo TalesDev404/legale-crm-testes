@@ -826,6 +826,16 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint da OpenRouter nos três caminhos que falam com ela (runtime, catálogo de modelos e prova de crédito). O `HTTP-Referer` da atribuição NÃO mora aqui — sai de env (OPENROUTER_APP_URL), e quem o defende é tests/unit/openrouter-atribuicao.test.ts.",
   },
+  "graph.microsoft.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "endpoint da Microsoft Graph usado pelo envio de e-mail aprovado do Legale pelo Outlook (lib/email/outlook/send.ts). É o destino do request, não texto de interface.",
+  },
+  "login.microsoftonline.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "endpoint de OAuth da Microsoft na conexão do Outlook (lib/email/outlook/oauth.ts): é para onde o token é pedido, não endereço que se troque pela marca.",
+  },
   "generativelanguage.googleapis.com": {
     categoria: "FORNECEDOR",
     motivo:

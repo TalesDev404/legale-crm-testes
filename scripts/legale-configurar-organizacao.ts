@@ -168,6 +168,45 @@ async function main() {
     }
   }
 
+  // O tipo de agendamento da apresentação do sistema — o que a página pública
+  // de agendamento online oferece. Criado só se faltar: duração, responsável e
+  // intervalos são ajustados depois em Configurações › Agenda, e rodar o script
+  // de novo não pode desfazer o que o time ajustou.
+  const { data: tipoExistente } = await admin
+    .from("calendar_event_types")
+    .select("id")
+    .eq("organization_id", org.id)
+    .eq("slug", "apresentacao-legale")
+    .maybeSingle();
+  if (!tipoExistente) {
+    const { data: dono } = await admin
+      .from("user_organizations")
+      .select("user_id")
+      .eq("organization_id", org.id)
+      .eq("role", "admin")
+      .order("created_at")
+      .limit(1)
+      .maybeSingle();
+    console.info('  • criando o tipo de agendamento "Apresentação do Legale"');
+    if (!SIMULAR) {
+      const { error } = await admin.from("calendar_event_types").insert({
+        organization_id: org.id,
+        name: "Apresentação do Legale",
+        slug: "apresentacao-legale",
+        description: "Apresentação do sistema por vídeo, com a realidade do escritório.",
+        category: "demonstracao",
+        duration_minutes: 60,
+        buffer_after_minutes: 15,
+        minimum_notice_minutes: 240,
+        slot_interval_minutes: 30,
+        booking_window_days: 30,
+        location_kind: "video_link",
+        default_owner_user_id: (dono as { user_id: string } | null)?.user_id ?? null,
+      });
+      if (error) throw new Error(`tipo de agendamento: ${error.message}`);
+    }
+  }
+
   // A marca da instalação é a do Legale: nome, logo e o roxo da identidade.
   // `platform_branding` é linha única (id = 1); o upsert é idempotente.
   console.info(`  • marca da instalação: ${MARCA_DO_LEGALE.app_name}`);

@@ -474,6 +474,8 @@ export const DICIONARIO: Traducoes = {
   Empresas: { es: "Empresas" },
   Oportunidades: { es: "Oportunidades" },
   "Rotinas automáticas": { es: "Rutinas automáticas" },
+  Triagem: { es: "Clasificación" },
+  Metas: { es: "Metas" },
   "Painel gerencial": { es: "Panel gerencial" },
   "Dia a dia": { es: "Día a día" },
   Desempenho: { es: "Rendimiento" },

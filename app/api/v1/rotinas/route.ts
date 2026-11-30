@@ -37,7 +37,7 @@ export async function PATCH(req: NextRequest): Promise<Response> {
       actorUserId: authz.user.id,
       action: "legale_routines.updated",
       resourceType: "organization",
-      resourceId: org,
+      resourceId: authz.org.orgId,
       requestId,
       metadata: { codigo, ativa },
     });

@@ -208,6 +208,18 @@ export const NAV_CATALOG = [
     sidebar: true,
   },
   {
+    // Fila dos pedidos do formulário do site (Bloco 3): nota de aderência,
+    // aprovar vira negócio, recusar pede motivo. Também guarda os links do
+    // formulário e do agendamento online.
+    href: "/app/triagem",
+    label: "Triagem",
+    description: "Pedidos do formulário do site com nota de aderência: aprove para virar negócio ou recuse.",
+    icon: "Funnel",
+    group: "crm",
+    section: "O dia a dia da venda",
+    sidebar: true,
+  },
+  {
     // As regras que o CRM executa sozinho (follow-up de proposta, negócio
     // parado, ganho → implantação, renovação). Configuração que se abre de vez
     // em quando: fica no hub do CRM e no ⌘K, e a tela de Oportunidades aponta
@@ -548,6 +560,17 @@ export const NAV_CATALOG = [
     section: "Os números do período",
     minRole: "manager",
     sidebar: true,
+  },
+  {
+    // Metas do trimestre por pessoa contra o realizado e a previsão (Bloco 3).
+    // Fora do sidebar: abre-se na revisão semanal, não de passagem.
+    href: "/app/metas",
+    label: "Metas",
+    description: "Meta do trimestre de cada pessoa do comercial, o realizado e a previsão.",
+    icon: "Flag",
+    group: "analise",
+    section: "Os números do período",
+    sidebar: false,
   },
   {
     href: "/app/metrics",

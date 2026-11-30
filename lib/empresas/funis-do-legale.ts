@@ -40,7 +40,16 @@ export interface FunilDoLegale {
   motivosDePerda: string[];
 }
 
-const ORIGENS = ["Site", "Indicação", "Evento", "Prospecção ativa", "Parceiro", "Cliente da base (upsell)"];
+const ORIGENS = [
+  "Site",
+  "Agendamento online",
+  "Indicação",
+  "Evento",
+  "Prospecção ativa",
+  "Parceiro",
+  "Cliente da base (upsell)",
+  "Cliente da base (renovação)",
+];
 
 export const FUNIL_COMERCIAL: FunilDoLegale = {
   nome: "Comercial Legale",

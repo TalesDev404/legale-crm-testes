@@ -38,7 +38,7 @@ export async function POST(): Promise<Response> {
       actorUserId: authz.user.id,
       action: "legale_routines.run",
       resourceType: "organization",
-      resourceId: org,
+      resourceId: authz.org.orgId,
       requestId,
       metadata: { origem: "manual", resultado },
     });

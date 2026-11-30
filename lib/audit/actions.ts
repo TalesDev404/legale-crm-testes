@@ -560,6 +560,11 @@ export const AUDIT_ACTIONS = [
   "radar.action_taken",
   "legale_routines.updated",
   "legale_routines.run",
+  "site_inquiry.received",
+  "site_inquiry.approved",
+  "site_inquiry.rejected",
+  "legale_capture.updated",
+  "sales_goal.updated",
   "organization_member_area.updated",
 
   // As tarefas do CRM (migration 0210). Tarefa é combinado de trabalho entre

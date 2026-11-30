@@ -15,6 +15,11 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/health$/,
   /^\/api\/v1\/webhooks\//,
   /^\/api\/v1\/cron\//,
+  // Legale: formulário do site e agendamento online. O token do caminho
+  // resolve a organização dentro da rota; "público" aqui é só "o proxy não
+  // decide", nunca "sem autenticação".
+  /^\/api\/v1\/publico\/(formulario|agendar)\/[A-Za-z0-9_-]{16,64}$/,
+  /^\/(contato|agendar)\/[A-Za-z0-9_-]{16,64}$/,
   // Landing page de captura de clique do Google Ads (migration 0306). Quem
   // chega aqui é o NAVEGADOR de quem clicou no anúncio — nunca tem, e não
   // pode ter, cookie de sessão nossa. Sem esta linha o proxy devolve 401

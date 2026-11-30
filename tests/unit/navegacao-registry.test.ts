@@ -115,9 +115,9 @@ describe("sidebarGroups", () => {
     // O conserto foi o hub — o desenho que o grupo IA já usava —, não mais
     // densidade raspada do `Sidebar.tsx`.
     //
-    // Legale: Oportunidades entrou como quinto item do CRM. Cabe porque o
-    // recorte do Legale tira Inbox e Radar de risco do grupo Atendimento — a
-    // barra fica MAIS curta que a do produto base, não mais longa.
+    // Legale: Oportunidades e Triagem entraram no CRM. Cabem porque o recorte
+    // do Legale tira Inbox e Radar de risco do grupo Atendimento — a barra
+    // fica do MESMO tamanho que a do produto base, não mais longa.
     //
     // A lista é EXATA de propósito. `toContain` deixaria um sexto item entrar
     // calado no sidebar e reabrir a mesma corrida por pixel.
@@ -126,6 +126,7 @@ describe("sidebarGroups", () => {
       "/app/kanban",
       "/app/empresas",
       "/app/oportunidades",
+      "/app/triagem",
       "/app/propostas",
       "/app/tasks",
     ]);
@@ -154,7 +155,7 @@ describe("sidebarGroups", () => {
 });
 
 describe("hubSections", () => {
-  it("o hub do CRM é inventário: as nove telas do grupo, nas duas seções", () => {
+  it("o hub do CRM é inventário: as dez telas do grupo, nas duas seções", () => {
     // As seções são a régua do sidebar escrita por extenso — o que se abre todo
     // dia contra o que se define uma vez. Lista EXATA: `toContain` deixaria uma
     // tela nova entrar sem que ninguém decidisse de que lado dela ela cai.
@@ -164,6 +165,7 @@ describe("hubSections", () => {
       "/app/kanban",
       "/app/empresas",
       "/app/oportunidades",
+      "/app/triagem",
       "/app/contacts",
       "/app/propostas",
       "/app/tasks",
