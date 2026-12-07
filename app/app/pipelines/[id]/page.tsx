@@ -26,5 +26,16 @@ export default async function PipelinePage({
     .eq("id", id)
     .maybeSingle();
   if (!pipeline) notFound();
-  return <PipelinePageClient pipelineId={id} initialName={pipeline.name} />;
+  // Os funis da organização, para o seletor do topo trocar de quadro sem passar
+  // pela lista. Principal primeiro, depois na ordem configurada.
+  const { data: funis } = await supabase
+    .from("crm_pipelines")
+    .select("id, name, is_default")
+    .eq("organization_id", activeOrg.orgId)
+    .eq("is_archived", false)
+    .order("position");
+  const lista = ((funis ?? []) as { id: string; name: string; is_default: boolean }[]).sort(
+    (a, b) => Number(b.is_default) - Number(a.is_default),
+  );
+  return <PipelinePageClient pipelineId={id} initialName={pipeline.name} funis={lista} />;
 }

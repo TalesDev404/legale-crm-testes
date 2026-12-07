@@ -12,7 +12,7 @@ import { MODULOS_DO_LEGALE } from "@/lib/schemas/empresas";
  */
 
 const campo =
-  "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-none focus:border-primary";
+  "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text outline-hidden focus:border-primary";
 const rotulo = "mb-1 block text-xs font-medium text-text-muted";
 
 interface Horarios {

@@ -16,6 +16,19 @@ import { GRUPO_NO_RODAPE, sidebarGroups } from "@/lib/navigation/registry";
 
 const CHAVE_GRUPOS_FECHADOS = "sidebar-grupos-fechados";
 
+/**
+ * Telas que moram em outro caminho mas SÃO o item do menu: o quadro de um funil
+ * (`/app/pipelines/[id]`) é onde "Funis" leva, então o item fica marcado lá.
+ */
+const OUTROS_CAMINHOS_DO_ITEM: Record<string, string[]> = {
+  "/app/kanban": ["/app/pipelines/"],
+};
+
+function itemAtivo(pathname: string, href: string): boolean {
+  if (pathname === href || pathname.startsWith(href + "/")) return true;
+  return (OUTROS_CAMINHOS_DO_ITEM[href] ?? []).some((p) => pathname.startsWith(p));
+}
+
 interface SidebarContentProps {
   collapsed: boolean;
   showCollapseControl?: boolean;
@@ -254,7 +267,7 @@ export function SidebarContent({
                   className="space-y-1"
                 >
                   {items.map((item) => {
-                    const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+                    const isActive = itemAtivo(pathname, item.href);
                     const Icon = item.icon;
                     return (
                       <li key={item.href}>

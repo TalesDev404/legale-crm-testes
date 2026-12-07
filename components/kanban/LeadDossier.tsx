@@ -14,6 +14,7 @@ import { ScoreSlot } from "./ScoreSlot";
 import { LeadTimeline } from "./LeadTimeline";
 import { PropostasDoNegocio } from "./PropostasDoNegocio";
 import { OwnerBadge } from "./OwnerBadge";
+import { ResponsavelEEmpresa } from "./ResponsavelEEmpresa";
 import { resolveLeadOwner } from "@/lib/kanban/owner";
 import type { CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
 
@@ -107,6 +108,11 @@ export function LeadDossier({
       >
         <SheetHeader className="pb-3">
           <SheetTitle className="text-base leading-6">{lead.title}</SheetTitle>
+          {lead.account ? (
+            <p className="text-sm text-text-muted" data-testid="dossie-empresa">
+              {lead.account.name}
+            </p>
+          ) : null}
         </SheetHeader>
 
         {/* ① cabeçalho vivo */}
@@ -152,6 +158,9 @@ export function LeadDossier({
             {t("Editar campos")}
           </button>
         </div>
+
+        {/* De quem é o negócio: responsável e empresa, editáveis aqui. */}
+        <ResponsavelEEmpresa lead={lead} pipelineId={pipelineId} nomeDoDono={owner.name} />
 
         {/* O score NÃO aparece na timeline: recálculo é telemetria e não emite
             atividade (silêncio para telemetria, pulso para mudança de estado).

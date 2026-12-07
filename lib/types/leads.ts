@@ -37,6 +37,10 @@ export interface Lead {
   pipeline_id: string;
   stage_id: string;
   contact_id: string | null;
+  /** A empresa (ficha do cliente, `customer_accounts`) de que o negócio trata. */
+  account_id?: string | null;
+  /** Derivado (não é coluna): nome da empresa, para o card e o dossiê. */
+  account?: { id: string; name: string } | null;
   title: string;
   description: string | null;
   status: LeadStatus;

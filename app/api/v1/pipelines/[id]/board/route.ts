@@ -288,6 +288,32 @@ async function withConversas(
   };
 }
 
+/**
+ * O nome da EMPRESA de cada negócio (`customer_accounts`), para o card mostrar
+ * de quem é o negócio além do título. Negócio sem empresa fica com `null`.
+ */
+async function withEmpresas(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  organizationId: string,
+  leads: Lead[],
+): Promise<{ leads: Lead[]; error: string | null }> {
+  const ids = [...new Set(leads.map((l) => l.account_id).filter((c): c is string => !!c))];
+  if (ids.length === 0) return { leads: leads.map((l) => ({ ...l, account: null })), error: null };
+
+  const { data, error } = await supabase
+    .from("customer_accounts")
+    .select("id, name")
+    .eq("organization_id", organizationId)
+    .in("id", ids);
+  if (error) return { leads, error: error.message };
+
+  const porId = new Map(((data ?? []) as Array<{ id: string; name: string }>).map((e) => [e.id, e]));
+  return {
+    leads: leads.map((l) => ({ ...l, account: (l.account_id && porId.get(l.account_id)) || null })),
+    error: null,
+  };
+}
+
 async function withNextActions(
   supabase: Awaited<ReturnType<typeof createClient>>,
   organizationId: string,
@@ -420,10 +446,19 @@ export async function GET(_req: NextRequest, ctx: RouteCtx): Promise<Response> {
     return fail("internal_error", leadsComScore.error, 500, { requestId });
   }
 
-  const leadsComConversa = await withConversas(
+  const leadsComEmpresa = await withEmpresas(
     supabase,
     (pipeline as Pipeline).organization_id,
     leadsComScore.leads,
+  );
+  if (leadsComEmpresa.error) {
+    return fail("internal_error", leadsComEmpresa.error, 500, { requestId });
+  }
+
+  const leadsComConversa = await withConversas(
+    supabase,
+    (pipeline as Pipeline).organization_id,
+    leadsComEmpresa.leads,
   );
   if (leadsComConversa.error) {
     return fail("internal_error", leadsComConversa.error, 500, { requestId });

@@ -31,6 +31,7 @@ import { rotuloDoContato } from "@/lib/contacts/rotulo-do-contato";
 import type { Contact } from "@/lib/types/contacts";
 import { EcoDoValor } from "./EcoDoValor";
 import { SeletorDeContato } from "./SeletorDeContato";
+import { SeletorDeEmpresa, type EmpresaEscolhida } from "./SeletorDeEmpresa";
 
 interface FormShape {
   title: string;
@@ -70,6 +71,8 @@ export function NewLeadDialog({
   const initialStage = useMemo(() => defaultStageId(stages), [stages]);
   // Quem abre o diálogo já sabendo o contato (Inbox) não escolhe de novo.
   const [contato, setContato] = useState<Contact | null>(null);
+  // A empresa (ficha do cliente) segue a mesma regra do contato: esquecida ao fechar.
+  const [empresa, setEmpresa] = useState<EmpresaEscolhida | null>(null);
   // O contato é o único campo deste diálogo que cria VÍNCULO, e o componente
   // NÃO desmonta ao fechar: o funil o mantém montado enquanto há dados
   // (`app/app/pipelines/[id]/_client.tsx`). Sem esquecê-lo, quem escolheu um
@@ -83,7 +86,10 @@ export function NewLeadDialog({
   const [estavaAberto, setEstavaAberto] = useState(open);
   if (open !== estavaAberto) {
     setEstavaAberto(open);
-    if (!open) setContato(null);
+    if (!open) {
+      setContato(null);
+      setEmpresa(null);
+    }
   }
 
   const form = useForm<FormShape>({
@@ -133,6 +139,7 @@ export function NewLeadDialog({
     };
     const idDoContato = contactId ?? contato?.id ?? null;
     if (idDoContato) payload.contact_id = idDoContato;
+    if (empresa) payload.account_id = empresa.id;
     if (values.description.trim()) payload.description = values.description.trim();
     if (valueCents !== null) payload.value_cents = valueCents;
     if (values.expected_close_date) payload.expected_close_date = values.expected_close_date;
@@ -157,6 +164,7 @@ export function NewLeadDialog({
         expected_close_date: "",
       });
       setContato(null);
+      setEmpresa(null);
       onOpenChange(false);
     } catch {
       // toast already shown
@@ -179,7 +187,9 @@ export function NewLeadDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      {/* Com o campo de empresa o formulário passa da altura de um notebook:
+          sem limite, o topo e o "Criar lead" ficavam fora da tela. */}
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("Novo Lead")}</DialogTitle>
           <DialogDescription>
@@ -187,6 +197,13 @@ export function NewLeadDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <SeletorDeEmpresa
+            escolhida={empresa}
+            onEscolher={(nova) => {
+              setEmpresa(nova);
+              if (nova && !form.getValues("title").trim()) form.setValue("title", nova.name);
+            }}
+          />
           {!contactId && (
             <>
               <SeletorDeContato escolhido={contato} onEscolher={escolherContato} />

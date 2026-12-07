@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useT } from "@/hooks/i18n/useT";
 import { useBoard } from "@/hooks/kanban/useBoard";
 
@@ -32,9 +33,12 @@ import { applyFilters, filtersFromParams, filtersToParams } from "@/lib/kanban/f
 export function PipelinePageClient({
   pipelineId,
   initialName,
+  funis = [],
 }: {
   pipelineId: string;
   initialName: string;
+  /** Os funis da organização, para o seletor do topo (principal primeiro). */
+  funis?: { id: string; name: string; is_default: boolean }[];
 }) {
   const t = useT();
   const { data, isLoading, error, pulses, realtimeStatus, seguranca } = useBoard(pipelineId);
@@ -90,9 +94,41 @@ export function PipelinePageClient({
           fora da viewport em telas estreitas. De `sm:` pra cima volta a ser
           uma linha só, como sempre foi. */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight">
-          {data?.pipeline.name ?? initialName}
-        </h1>
+        {/* O nome do funil É o seletor: trocar de funil sem voltar à lista.
+            Com um funil só, fica o título simples. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          {funis.length > 1 ? (
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight">
+              <label htmlFor="trocar-de-funil" className="sr-only">
+                {t("Funil")}
+              </label>
+              <select
+                id="trocar-de-funil"
+                data-testid="trocar-de-funil"
+                value={pipelineId}
+                onChange={(e) => router.push(`/app/pipelines/${e.target.value}`)}
+                className="max-w-full cursor-pointer truncate rounded-md border border-border bg-surface py-1 pl-2 pr-8 text-xl font-semibold tracking-tight"
+              >
+                {funis.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                    {f.is_default ? ` (${t("principal")})` : ""}
+                  </option>
+                ))}
+              </select>
+            </h1>
+          ) : (
+            <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight">
+              {data?.pipeline.name ?? initialName}
+            </h1>
+          )}
+          <Link
+            href="/app/kanban?gerenciar=1"
+            className="shrink-0 text-xs text-text-muted underline-offset-2 hover:text-text hover:underline"
+          >
+            {t("Gerenciar funis")}
+          </Link>
+        </div>
         <Button onClick={() => setNewOpen(true)} disabled={!data} className="shrink-0">
           <Plus size={16} className="mr-2" /> {t("Novo Lead")}
         </Button>

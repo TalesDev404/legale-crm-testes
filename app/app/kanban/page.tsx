@@ -30,7 +30,11 @@ export const metadata: Metadata = { title: "Funis" };
  * atalho de platform admin, que as rotas não concedem por padrão): mostrar um
  * botão que o servidor recusaria seria prometer o que não se cumpre.
  */
-export default async function KanbanPickerPage() {
+export default async function KanbanPickerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ gerenciar?: string; lead?: string }>;
+}) {
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   if (!activeOrg) redirect("/app");
@@ -47,6 +51,18 @@ export default async function KanbanPickerPage() {
     .order("position");
 
   const funis = (data ?? []) as FunilDaLista[];
+
+  // "Funis" ABRE O FUNIL PRINCIPAL. Quase sempre quem clica quer trabalhar no
+  // mesmo funil — parar numa lista para escolher era um clique a mais em toda
+  // visita. Trocar de funil fica no seletor do topo do quadro, e esta lista
+  // (criar, renomear, reordenar, arquivar) continua em `?gerenciar=1`, que o
+  // próprio quadro oferece em "Gerenciar funis".
+  const { gerenciar, lead } = await searchParams;
+  if (!gerenciar) {
+    const principal = funis.find((f) => f.is_default) ?? funis[0];
+    // `?lead=` (links de conversões) segue junto: o quadro abre o dossiê.
+    if (principal) redirect(`/app/pipelines/${principal.id}${lead ? `?lead=${encodeURIComponent(lead)}` : ""}`);
+  }
   const podeGerenciar = ROLE_RANK[activeOrg.role] >= ROLE_RANK.manager;
   // Importar planilha é ESCRITA DE OPERAÇÃO, não configuração: quem atende
   // sobe a lista que recebeu. Espelha o `requireRole("agent")` da rota.

@@ -225,22 +225,33 @@ export function KanbanCard({
                   acessibilidade; deixar só onKeyDown daria uma ação que existe
                   e NÃO É DESCOBERTA por leitor de tela. O título como button
                   atende mouse, teclado e leitor sem desfazer a decisão antiga. */}
-              <h3 className="line-clamp-2 h-10 text-sm font-medium leading-5 text-text">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    // `stopPropagation` continua: sem ele o handler do card
-                    // rodaria de novo e o gesto seria contado duas vezes (um
-                    // ctrl+clique marcaria e desmarcaria no mesmo instante).
-                    // Por isso a DECISÃO tem de ser tomada aqui também.
-                    e.stopPropagation();
-                    decidirClique(e);
-                  }}
-                  className="text-left hover:underline"
+              <div className="min-w-0 flex-1">
+                <h3 className="line-clamp-2 h-10 text-sm font-medium leading-5 text-text">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      // `stopPropagation` continua: sem ele o handler do card
+                      // rodaria de novo e o gesto seria contado duas vezes (um
+                      // ctrl+clique marcaria e desmarcaria no mesmo instante).
+                      // Por isso a DECISÃO tem de ser tomada aqui também.
+                      e.stopPropagation();
+                      decidirClique(e);
+                    }}
+                    className="text-left hover:underline"
+                  >
+                    {card.title}
+                  </button>
+                </h3>
+                {/* A EMPRESA de que o negócio trata — uma linha de altura FIXA,
+                    com ou sem empresa, para os cards seguirem alinhados. */}
+                <p
+                  className={cn("h-5 truncate text-xs leading-5 text-text-muted", !lead.account && "italic")}
+                  title={lead.account?.name}
+                  data-testid="card-empresa"
                 >
-                  {card.title}
-                </button>
-              </h3>
+                  {lead.account?.name ?? t("Sem empresa")}
+                </p>
+              </div>
             </div>
             <KanbanCardActions lead={lead} pipelineId={pipelineId} />
           </div>

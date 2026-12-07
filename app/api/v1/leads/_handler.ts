@@ -31,6 +31,36 @@ type SB = SupabaseClient;
 const LEAD_COLS = "*";
 
 /**
+ * A empresa do negócio tem de ser da MESMA organização. A FK composta
+ * (organization_id, account_id) já recusaria a escrita, mas como erro 500 de
+ * banco; aqui a recusa vira 422 com uma frase que a tela consegue mostrar.
+ * `null`/ausente passa direto: desvincular é sempre permitido.
+ */
+async function garantirEmpresaDaOrg(
+  supabase: SB,
+  ctx: HandlerCtx,
+  accountId: string | null | undefined,
+): Promise<void> {
+  if (!accountId) return;
+  const { data, error } = await supabase
+    .from("customer_accounts")
+    .select("id")
+    .eq("organization_id", ctx.organization_id)
+    .eq("id", accountId)
+    .maybeSingle();
+  if (error) throw new ApiError(500, "internal_error", undefined, ctx.requestId, error.message);
+  if (!data) {
+    throw new ApiError(
+      422,
+      "validation_failed",
+      undefined,
+      ctx.requestId,
+      traduzir("Empresa não encontrada.", ctx.idioma ?? "pt-BR"),
+    );
+  }
+}
+
+/**
  * Aplica a regra de posse (0070) e valida a tenancy do agente.
  *
  * A FK garante que o agente EXISTE, não que é da MESMA org — sem este check um
@@ -303,6 +333,8 @@ export async function createLeadHandler(
   }
   const nextPos = maxRow?.position_in_stage ? Number(maxRow.position_in_stage) + 1000 : 1000;
 
+  await garantirEmpresaDaOrg(supabase, ctx, input.account_id);
+
   // Nascer com dono e sem owner_kind é drift silencioso (o CHECK aceita kind
   // null): o lead teria dono e sumiria do filtro e das métricas por kind.
   const ownerPatch =
@@ -332,6 +364,7 @@ export async function createLeadHandler(
       title: input.title,
       description: input.description ?? null,
       contact_id: input.contact_id ?? null,
+      account_id: input.account_id ?? null,
       value_cents: input.value_cents ?? null,
       currency,
       ...ownerPatch,
@@ -440,6 +473,10 @@ export async function updateLeadHandler(
   if (input.title !== undefined) patch.title = input.title;
   if (input.description !== undefined) patch.description = input.description;
   if (input.contact_id !== undefined) patch.contact_id = input.contact_id;
+  if (input.account_id !== undefined) {
+    await garantirEmpresaDaOrg(supabase, ctx, input.account_id);
+    patch.account_id = input.account_id;
+  }
   if (input.value_cents !== undefined) patch.value_cents = input.value_cents;
   if (input.currency !== undefined) patch.currency = input.currency;
   // Dono do negócio (0070): regra em lib/leads/owner-patch.ts, compartilhada

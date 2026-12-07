@@ -111,6 +111,8 @@ export const createLeadSchema = z.object({
    */
   currency: z.string().length(3).optional(),
   owner_user_id: z.string().uuid().nullable().optional(),
+  /** A empresa (ficha do cliente, `customer_accounts`) de que o negócio trata. */
+  account_id: z.string().uuid().nullable().optional(),
   /** Dono agente já na criação (0070) — mesma regra do update: os dois é 422. */
   owner_agent_id: z.string().uuid().nullable().optional(),
   expected_close_date: z
@@ -131,6 +133,8 @@ export const updateLeadSchema = z.object({
   title: z.string().min(2).max(200).optional(),
   description: z.string().max(2000).nullable().optional(),
   contact_id: z.string().uuid().nullable().optional(),
+  /** A empresa (ficha do cliente) de que o negócio trata; `null` desvincula. */
+  account_id: z.string().uuid().nullable().optional(),
   value_cents: z.coerce.number().int().nonnegative().nullable().optional(),
   currency: z.string().length(3).optional(),
   owner_user_id: z.string().uuid().nullable().optional(),

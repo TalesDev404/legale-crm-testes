@@ -77,7 +77,7 @@ export function applyFilters(leads: Lead[], f: LeadFilters): Lead[] {
     }
     if (f.status && f.status !== "all" && l.status !== f.status) return false;
     if (f.tag && !l.tags.includes(f.tag)) return false;
-    if (search && !`${l.title} ${l.description ?? ""}`.toLowerCase().includes(search)) return false;
+    if (search && !`${l.title} ${l.account?.name ?? ""} ${l.description ?? ""}`.toLowerCase().includes(search)) return false;
     if (typeof f.valueCentsMin === "number" && (valorDoCard(l).cents ?? 0) < f.valueCentsMin)
       return false;
     if (typeof f.valueCentsMax === "number" && (valorDoCard(l).cents ?? 0) > f.valueCentsMax)

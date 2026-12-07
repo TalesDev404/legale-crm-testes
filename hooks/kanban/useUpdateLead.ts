@@ -87,6 +87,12 @@ export function useLoseLead(pipelineId: string) {
 interface EditArgs {
   leadId: string;
   patch: UpdateLeadInput;
+  /**
+   * Campos DERIVADOS que a resposta do PATCH não traz (ex.: `account`, o nome
+   * da empresa) e que a tela já conhece — entram na cache junto, para o card
+   * não piscar o valor antigo até o refetch do quadro.
+   */
+  derivados?: Partial<Lead>;
 }
 
 export function useEditLead(pipelineId: string) {
@@ -98,8 +104,8 @@ export function useEditLead(pipelineId: string) {
       marcarEcoLocal(leadId);
       return apiClient.patch<{ data: Lead }>(`/api/v1/leads/${leadId}`, patch);
     },
-    onSuccess: (res, { leadId }) => {
-      gravaLeadNoQuadro(qc, queryKey, leadId, res?.data);
+    onSuccess: (res, { leadId, derivados }) => {
+      gravaLeadNoQuadro(qc, queryKey, leadId, res?.data ? { ...res.data, ...derivados } : undefined);
     },
     onError: showApiError,
     onSettled: (_data, _err, { leadId }) => {

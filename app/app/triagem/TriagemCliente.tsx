@@ -139,7 +139,7 @@ function CartaoDoPedido({ pedido: p, pessoas, podeAgir }: { pedido: PedidoNaTria
                 .join(" · ")}
             </span>
             {p.source === "agendamento" ? (
-              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">Agendou apresentação</span>
+              <span className="rounded-sm bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">Agendou apresentação</span>
             ) : null}
           </div>
           <p className="mt-1 text-sm text-text">
@@ -155,7 +155,7 @@ function CartaoDoPedido({ pedido: p, pessoas, podeAgir }: { pedido: PedidoNaTria
               {p.referral_name ? ` (${p.referral_name})` : ""}
             </p>
           ) : null}
-          {p.message ? <p className="mt-2 rounded bg-muted p-2 text-sm whitespace-pre-line text-text">{p.message}</p> : null}
+          {p.message ? <p className="mt-2 rounded-md bg-muted p-2 text-sm whitespace-pre-line text-text">{p.message}</p> : null}
           {p.score_reasons.length ? (
             <p className="mt-2 text-xs text-text-muted">
               Nota: {p.score_reasons.map((m) => `+${m.pontos} ${m.texto.toLowerCase()}`).join(" · ")}
@@ -373,7 +373,7 @@ function Linha({ rotulo, valor, onCopiar }: { rotulo: string; valor: string; onC
     <div>
       {rotulo ? <p className="mb-1 text-xs font-medium text-text-muted">{rotulo}</p> : null}
       <div className="flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">{valor}</code>
+        <code className="min-w-0 flex-1 truncate rounded-sm bg-muted px-2 py-1.5 text-xs">{valor}</code>
         <button
           type="button"
           onClick={() => onCopiar(valor)}
