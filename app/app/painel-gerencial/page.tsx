@@ -14,6 +14,8 @@ import {
   type NegocioDoPainel,
   type NegocioEmDestaque,
 } from "@/lib/empresas/painel-comercial";
+import { calcularPrevisaoDeReceita } from "@/lib/empresas/previsao-de-receita";
+import { PrevisaoDeReceita } from "./PrevisaoDeReceita";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +23,12 @@ export const metadata: Metadata = { title: "Painel gerencial | Legale" };
 
 type Pipeline = { id: string; name: string; is_default: boolean };
 type Stage = EtapaDoPainel & { pipeline_id: string };
-type Lead = NegocioDoPainel & { pipeline_id: string; owner_user_id: string | null };
+type Lead = NegocioDoPainel & {
+  pipeline_id: string;
+  owner_user_id: string | null;
+  expected_close_date: string | null;
+  proposal_activation_cents: number | null;
+};
 type Proposal = {
   id: string;
   lead_id: string | null;
@@ -193,7 +200,7 @@ export default async function PainelGerencial({ searchParams }: { searchParams: 
       const { data, error } = await supabase
         .from("crm_leads")
         .select(
-          "id,title,pipeline_id,stage_id,status,created_at,closed_at,stage_changed_at,proposal_monthly_cents,value_cents,account_id,owner_user_id",
+          "id,title,pipeline_id,stage_id,status,created_at,closed_at,stage_changed_at,proposal_monthly_cents,proposal_activation_cents,value_cents,account_id,owner_user_id,expected_close_date",
         )
         .eq("organization_id", org.orgId)
         .order("id")
@@ -375,6 +382,15 @@ export default async function PainelGerencial({ searchParams }: { searchParams: 
         inicio: new Date(inicioUtc).toISOString(),
         fimExclusivo,
         agora: await horarioDaConsulta(),
+      })
+    : null;
+  // Previsão: mesmo funil e mesmo responsável do bloco acima; o período do
+  // filtro não entra, porque ela olha para frente a partir de hoje.
+  const previsao = funilDoBloco
+    ? calcularPrevisaoDeReceita({
+        negocios: filteredLeads.filter((item) => item.pipeline_id === funilDoBloco.id),
+        etapas: stages.filter((item) => item.pipeline_id === funilDoBloco.id),
+        hoje,
       })
     : null;
   const truncated = [
@@ -597,6 +613,8 @@ export default async function PainelGerencial({ searchParams }: { searchParams: 
           </div>
         </section>
       ) : null}
+
+      {previsao && funilDoBloco ? <PrevisaoDeReceita previsao={previsao} funilId={funilDoBloco.id} /> : null}
 
       <section
         aria-label="Indicadores financeiros"
