@@ -42,7 +42,7 @@ export const REGUA_DO_PRODUTO: Regua = {
     base: [
       {
         chave: "--color-bg",
-        hex: "#faf9f6",
+        hex: "#f7f7f9",
       },
       {
         chave: "--color-surface",
@@ -50,7 +50,7 @@ export const REGUA_DO_PRODUTO: Regua = {
       },
       {
         chave: "--color-surface-elevated",
-        hex: "#f5f3ee",
+        hex: "#f1f1f4",
       },
     ],
     tingidas: [
@@ -159,17 +159,17 @@ export const REGUA_DO_PRODUTO: Regua = {
       },
     ],
     neutros: [
-      "#faf9f6",
-      "#f3f1ec",
-      "#e7e3da",
-      "#d2cdbf",
-      "#a9a395",
-      "#7d786c",
-      "#5d594f",
-      "#46433b",
-      "#2e2c26",
-      "#1c1a16",
-      "#0e0d0a",
+      "#f7f7f9",
+      "#f1f1f4",
+      "#e6e6ec",
+      "#d0d0d9",
+      "#a3a2b0",
+      "#6f6d7c",
+      "#55535f",
+      "#403f49",
+      "#2a2932",
+      "#18171f",
+      "#0c0c10",
     ],
     indices: {
       accent: 6,
@@ -183,15 +183,15 @@ export const REGUA_DO_PRODUTO: Regua = {
     base: [
       {
         chave: "--color-bg",
-        hex: "#161510",
+        hex: "#0e0e12",
       },
       {
         chave: "--color-surface",
-        hex: "#1d1c17",
+        hex: "#16161b",
       },
       {
         chave: "--color-surface-elevated",
-        hex: "#272620",
+        hex: "#1f1f26",
       },
     ],
     tingidas: [
@@ -255,7 +255,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         contra: null,
       },
       {
-        token: '[data-theme="dark"] ::selection/color',
+        token: "[data-theme=\"dark\"] ::selection/color",
         tipo: "texto",
         fonte: {
           tipo: "grau",
@@ -271,7 +271,7 @@ export const REGUA_DO_PRODUTO: Regua = {
         ],
       },
       {
-        token: '[data-theme="dark"] :focus-visible/outline-color',
+        token: "[data-theme=\"dark\"] :focus-visible/outline-color",
         tipo: "componente",
         fonte: {
           tipo: "grau",
@@ -300,17 +300,17 @@ export const REGUA_DO_PRODUTO: Regua = {
       },
     ],
     neutros: [
-      "#f5f4ef",
-      "#e6e4dc",
-      "#bbb8ac",
-      "#8e8b7f",
-      "#605e54",
-      "#444239",
-      "#33312a",
-      "#272620",
-      "#1d1c17",
-      "#161510",
-      "#0c0b08",
+      "#f2f2f5",
+      "#e3e3e8",
+      "#b9b8c4",
+      "#9d9caa",
+      "#767583",
+      "#3a3a45",
+      "#2a2a33",
+      "#1f1f26",
+      "#16161b",
+      "#0e0e12",
+      "#08080b",
     ],
     indices: {
       accent: 4,
@@ -319,4 +319,4 @@ export const REGUA_DO_PRODUTO: Regua = {
     },
     alfaDoSoft: 0.16,
   },
-} as const;
+};

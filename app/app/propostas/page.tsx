@@ -36,7 +36,7 @@ export default async function PropostasPage() {
   return (
     <main className="mx-auto w-full max-w-6xl" data-testid="tela-propostas">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold">Propostas</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Monte o escopo, confira o investimento e gere o material para o cliente.

@@ -245,7 +245,7 @@ export function SidebarContent({
                     type="button"
                     onClick={() => toggleGrupo(group.id)}
                     aria-expanded={aberto}
-                    className="flex w-full items-center justify-between rounded-md px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                    className="flex w-full items-center justify-between rounded-md px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-text-subtle transition-colors hover:bg-surface-elevated hover:text-foreground"
                   >
                     {t(group.label)}
                     <CaretDown
@@ -279,8 +279,8 @@ export function SidebarContent({
                           className={cn(
                             "relative flex items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
                             isActive
-                              ? "bg-accent text-accent-foreground"
-                              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                              ? "bg-accent-soft font-medium text-text [&>svg]:text-accent"
+                              : "text-muted-foreground hover:bg-surface-elevated hover:text-foreground",
                             collapsed && "justify-center px-2",
                           )}
                         >
@@ -305,8 +305,8 @@ export function SidebarContent({
                         className={cn(
                           "flex items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
                           pathname === group.hub.href
-                            ? "bg-accent text-accent-foreground"
-                            : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                            ? "bg-accent-soft font-medium text-text [&>svg]:text-accent"
+                            : "text-muted-foreground hover:bg-surface-elevated hover:text-foreground",
                           collapsed && "justify-center px-2",
                         )}
                       >
@@ -331,8 +331,8 @@ export function SidebarContent({
             className={cn(
               "mb-1 flex items-center gap-3 rounded-md px-3 py-1 text-sm transition-colors",
               pathname.startsWith(rodape.href)
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                ? "bg-accent-soft font-medium text-text [&>svg]:text-accent"
+                : "text-muted-foreground hover:bg-surface-elevated hover:text-foreground",
               collapsed && "justify-center px-2",
             )}
           >
@@ -347,7 +347,7 @@ export function SidebarContent({
             onClick={() => startTransition(() => toggleSidebar(collapsed))}
             disabled={isPending}
             className={cn(
-              "flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+              "flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-surface-elevated hover:text-foreground",
               collapsed && "justify-center px-2",
             )}
             aria-label={collapsed ? t("Expandir sidebar") : t("Recolher sidebar")}

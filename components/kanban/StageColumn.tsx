@@ -94,8 +94,8 @@ export function StageColumn({
     : undefined;
 
   return (
-    <div className="bg-surface-muted/40 flex w-80 shrink-0 flex-col rounded-lg border border-border">
-      <div className="group/etapa flex items-center gap-2 border-b border-border px-3 py-2.5">
+    <div className="flex w-80 shrink-0 flex-col rounded-xl border border-border/60 bg-surface-elevated/70">
+      <div className="group/etapa flex items-center gap-2 px-3 py-2.5">
         {/* "Selecionar a etapa inteira" é o gesto que faz a ação em lote valer a
             pena: sem ele, mover trinta cards deixa de ser trinta arrastes e vira
             trinta cliques com modificador. Fica no cabeçalho porque é ali que a
@@ -134,7 +134,7 @@ export function StageColumn({
       </div>
 
       {totalCents > 0 && (
-        <div className="border-b border-border px-3 py-1.5 text-[11px] text-text-muted tabular-nums">
+        <div className="px-3 pb-1.5 text-[11px] text-text-muted tabular-nums">
           {formatCents(totalCents, moedaDoTotal)}
         </div>
       )}

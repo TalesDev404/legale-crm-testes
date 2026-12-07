@@ -104,7 +104,7 @@ export default async function EmpresasPage({
   return (
     <main className="mx-auto w-full max-w-6xl" data-testid="tela-empresas">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold">Empresas</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Prospects e clientes num lugar só: o comercial e o Sucesso do Cliente leem a mesma ficha.
@@ -211,7 +211,7 @@ export default async function EmpresasPage({
                   <td className="px-4 py-3">
                     {saude.nivel ? (
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs ${CORES_DA_SAUDE[saude.nivel as NivelDeSaude]}`}
+                        className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${CORES_DA_SAUDE[saude.nivel as NivelDeSaude]}`}
                         title={saude.motivos.map((m) => m.texto).join(" · ")}
                       >
                         {ROTULO_DA_SAUDE[saude.nivel]} {saude.nota != null ? `· ${saude.nota}` : ""}
