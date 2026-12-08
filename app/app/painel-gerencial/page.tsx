@@ -13,9 +13,12 @@ import {
   type EtapaDoPainel,
   type NegocioDoPainel,
   type NegocioEmDestaque,
+  valorDoNegocio,
 } from "@/lib/empresas/painel-comercial";
 import { calcularPrevisaoDeReceita } from "@/lib/empresas/previsao-de-receita";
 import { PrevisaoDeReceita } from "./PrevisaoDeReceita";
+import { alertasDoNegocio, nivelDeRisco } from "@/lib/empresas/alertas-de-risco";
+import { carregarSinaisDeRisco } from "@/lib/empresas/alertas-de-risco-carga";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -393,6 +396,30 @@ export default async function PainelGerencial({ searchParams }: { searchParams: 
         hoje,
       })
     : null;
+  // Alertas de risco: a MESMA regra do selo no card do funil.
+  const abertosDoBloco = funilDoBloco
+    ? filteredLeads.filter((item) => item.pipeline_id === funilDoBloco.id && item.status === "open")
+    : [];
+  const etapasDoBloco = funilDoBloco ? stages.filter((item) => item.pipeline_id === funilDoBloco.id) : [];
+  const { sinais: sinaisDeRisco } = await carregarSinaisDeRisco(
+    supabase,
+    org.orgId,
+    abertosDoBloco.map((item) => ({ id: item.id, account_id: item.account_id })),
+  );
+  const emRisco = abertosDoBloco
+    .flatMap((item) => {
+      const sinais = sinaisDeRisco.get(item.id);
+      if (!sinais) return [];
+      const alertas = alertasDoNegocio({ negocio: item, etapas: etapasDoBloco, sinais, hoje, agora });
+      const nivel = nivelDeRisco(alertas);
+      return nivel ? [{ id: item.id, title: item.title, valorCents: valorDoNegocio(item), alertas, nivel }] : [];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.nivel === "alto") - Number(a.nivel === "alto") ||
+        b.alertas.length - a.alertas.length ||
+        b.valorCents - a.valorCents,
+    );
   const truncated = [
     pipelinesData,
     stagesData,
@@ -564,9 +591,9 @@ export default async function PainelGerencial({ searchParams }: { searchParams: 
               "Abertos sem nenhuma tarefa pendente",
             )}
             {card(
-              "Parados além do prazo",
-              String(comercial.parados.length),
-              "Mais tempo na etapa do que o prazo dela",
+              "Em risco",
+              String(emRisco.length),
+              `${emRisco.filter((n) => n.nivel === "alto").length} de risco alto · parados, datas vencidas ou remarcadas, um só contato`,
             )}
           </div>
           <div className="grid gap-5 xl:grid-cols-3">
@@ -604,12 +631,39 @@ export default async function PainelGerencial({ searchParams }: { searchParams: 
               itens={comercial.semProximoPasso}
               detalhe={(n) => `${n.etapa} · ${n.dias} dia(s) na etapa`}
             />
-            <ListaDeNegocios
-              titulo="Parados além do prazo"
-              vazio="Nenhum negócio passou do prazo da etapa."
-              itens={comercial.parados}
-              detalhe={(n) => `${n.etapa} · ${n.dias} dia(s), prazo ${n.prazoDias}`}
-            />
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" data-testid="painel-em-risco">
+              <h3 className="font-bold text-slate-900">Negócios em risco</h3>
+              {emRisco.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-500">Nenhum negócio aberto com alerta de risco.</p>
+              ) : (
+                <ul className="mt-3 space-y-2.5 text-sm">
+                  {emRisco.slice(0, 8).map((n) => (
+                    <li key={n.id} className="flex justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`shrink-0 rounded-sm px-1.5 text-[11px] font-semibold ${
+                              n.nivel === "alto" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-800"
+                            }`}
+                          >
+                            {n.nivel === "alto" ? "Alto" : "Médio"}
+                          </span>
+                          <Link
+                            href={`/app/leads/${n.id}`}
+                            className="block truncate font-medium text-slate-900 hover:underline"
+                          >
+                            {n.title}
+                          </Link>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500">{n.alertas.map((a) => a.texto).join(" · ")}</p>
+                      </div>
+                      <span className="shrink-0 tabular-nums text-slate-600">{n.valorCents ? brl(n.valorCents) : ""}</span>
+                    </li>
+                  ))}
+                  {emRisco.length > 8 ? <li className="text-xs text-slate-500">e mais {emRisco.length - 8}</li> : null}
+                </ul>
+              )}
+            </div>
           </div>
         </section>
       ) : null}

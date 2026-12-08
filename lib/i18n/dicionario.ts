@@ -488,6 +488,7 @@ export const DICIONARIO: Traducoes = {
   "Empresa vinculada": { es: "Empresa vinculada" },
   "Agentes de IA": { es: "Agentes de IA" },
   "Sem empresa": { es: "Sin empresa" },
+  "Alertas de risco": { es: "Alertas de riesgo" },
   "Empresa não encontrada.": { es: "Empresa no encontrada." },
   "Proposta vinculada": { es: "Propuesta vinculada" },
   "Sem proposta": { es: "Sin propuesta" },

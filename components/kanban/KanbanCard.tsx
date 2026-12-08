@@ -1,6 +1,8 @@
 "use client";
 import { Draggable } from "@hello-pangea/dnd";
 import type { MouseEvent } from "react";
+import { TriangleAlert } from "lucide-react";
+import { nivelDeRisco } from "@/lib/empresas/alertas-de-risco";
 import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
 import type { Lead } from "@/lib/types/leads";
@@ -89,6 +91,8 @@ export function KanbanCard({
     : null;
   const state = resolveCardState(card, t);
   const age = stageAgeLabel(card.hoursInStage, t);
+  const alertas = lead.alertas ?? [];
+  const nivel = nivelDeRisco(alertas);
 
   // Clique ABRE o dossiê; ctrl/cmd+clique SELECIONA; shift+clique estende até a
   // âncora. "Clicar abre" é a convenção mais forte, e seleção múltipla é recurso
@@ -320,10 +324,30 @@ export function KanbanCard({
               ownerName={card.owner.name}
               agentVersion={card.owner.agentVersion}
             />
-            <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-text-muted">
-              {state.showStageAge && age
-                ? `${age} ${t("em")} ${card.stageName}`
-                : `${t("em")} ${card.stageName}`}
+            <span className="flex min-w-0 items-center gap-1.5">
+              {/* Alertas de risco: um selo na faixa que já existe, para o card
+                  não crescer. A lista inteira fica no hover e no dossiê. */}
+              {nivel ? (
+                <span
+                  role="img"
+                  aria-label={`${t("Risco")}: ${alertas.map((a) => a.texto).join("; ")}`}
+                  title={alertas.map((a) => `• ${a.texto}`).join("\n")}
+                  data-testid="card-risco"
+                  data-nivel={nivel}
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-[11px] font-medium leading-4 tabular-nums",
+                    nivel === "alto" ? "bg-error-bg text-error-fg" : "bg-warning-bg text-warning-fg",
+                  )}
+                >
+                  <TriangleAlert aria-hidden className="h-3 w-3" />
+                  {alertas.length}
+                </span>
+              ) : null}
+              <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-text-muted">
+                {state.showStageAge && age
+                  ? `${age} ${t("em")} ${card.stageName}`
+                  : `${t("em")} ${card.stageName}`}
+              </span>
             </span>
           </div>
         </div>

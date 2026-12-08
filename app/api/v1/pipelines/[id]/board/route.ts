@@ -27,6 +27,8 @@ import type { LeadCandidate } from "@/lib/leads/active-lead";
 import { createClient } from "@/lib/supabase/server";
 import type { BoardData, Pipeline, Stage } from "@/lib/kanban/types";
 import type { Lead } from "@/lib/types/leads";
+import { alertasDoNegocio } from "@/lib/empresas/alertas-de-risco";
+import { carregarSinaisDeRisco } from "@/lib/empresas/alertas-de-risco-carga";
 
 export const dynamic = "force-dynamic";
 
@@ -314,6 +316,47 @@ async function withEmpresas(
   };
 }
 
+/**
+ * Os alertas de risco de cada negócio aberto (parado, fechamento vencido ou
+ * remarcado, um só contato, sem próximo passo). A regra é a mesma do painel
+ * gerencial: `lib/empresas/alertas-de-risco.ts`.
+ */
+async function withAlertas(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  organizationId: string,
+  leads: Lead[],
+  stages: Stage[],
+): Promise<{ leads: Lead[]; error: string | null }> {
+  const abertos = leads.filter((l) => l.status === "open");
+  if (abertos.length === 0) return { leads, error: null };
+  const { sinais, error } = await carregarSinaisDeRisco(
+    supabase,
+    organizationId,
+    abertos.map((l) => ({ id: l.id, account_id: l.account_id ?? null })),
+  );
+  if (error) return { leads, error };
+  const etapas = stages.map((s) => ({
+    ...s,
+    win_probability: (s as Stage & { win_probability?: number | null }).win_probability ?? null,
+  }));
+  const agora = Date.now();
+  const hoje = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(agora));
+  return {
+    leads: leads.map((l) => {
+      const s = sinais.get(l.id);
+      if (!s) return l;
+      const alertas = alertasDoNegocio({ negocio: l, etapas, sinais: s, hoje, agora });
+      return alertas.length > 0 ? { ...l, alertas } : l;
+    }),
+    error: null,
+  };
+}
+
 async function withNextActions(
   supabase: Awaited<ReturnType<typeof createClient>>,
   organizationId: string,
@@ -455,10 +498,20 @@ export async function GET(_req: NextRequest, ctx: RouteCtx): Promise<Response> {
     return fail("internal_error", leadsComEmpresa.error, 500, { requestId });
   }
 
-  const leadsComConversa = await withConversas(
+  const leadsComAlertas = await withAlertas(
     supabase,
     (pipeline as Pipeline).organization_id,
     leadsComEmpresa.leads,
+    (stages ?? []) as Stage[],
+  );
+  if (leadsComAlertas.error) {
+    return fail("internal_error", leadsComAlertas.error, 500, { requestId });
+  }
+
+  const leadsComConversa = await withConversas(
+    supabase,
+    (pipeline as Pipeline).organization_id,
+    leadsComAlertas.leads,
   );
   if (leadsComConversa.error) {
     return fail("internal_error", leadsComConversa.error, 500, { requestId });

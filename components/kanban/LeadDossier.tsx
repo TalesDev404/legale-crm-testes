@@ -2,6 +2,7 @@
 
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useRef, useState } from "react";
+import { TriangleAlert } from "lucide-react";
 
 import { useT } from "@/hooks/i18n/useT";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -161,6 +162,27 @@ export function LeadDossier({
 
         {/* De quem é o negócio: responsável e empresa, editáveis aqui. */}
         <ResponsavelEEmpresa lead={lead} pipelineId={pipelineId} nomeDoDono={owner.name} />
+
+        {/* Alertas de risco — os mesmos do selo do card, por extenso. */}
+        {lead.status === "open" && (lead.alertas?.length ?? 0) > 0 ? (
+          <section aria-label={t("Alertas de risco")} className="mt-3 rounded-lg border border-border p-3" data-testid="dossie-risco">
+            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-medium tracking-wide text-text-muted uppercase">
+              <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
+              {t("Alertas de risco")}
+            </h3>
+            <ul className="space-y-1 text-sm">
+              {(lead.alertas ?? []).map((a) => (
+                <li key={a.tipo} className="flex items-start gap-2">
+                  <span
+                    aria-hidden
+                    className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${a.grave ? "bg-error" : "bg-warning"}`}
+                  />
+                  <span className={a.grave ? "text-error-fg" : "text-text"}>{a.texto}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* O score NÃO aparece na timeline: recálculo é telemetria e não emite
             atividade (silêncio para telemetria, pulso para mudança de estado).

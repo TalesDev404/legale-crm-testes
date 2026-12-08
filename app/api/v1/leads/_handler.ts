@@ -568,7 +568,16 @@ export async function updateLeadHandler(
     // antes-e-depois DE PROPÓSITO: lá o texto é a proposta do PRÓPRIO AGENTE,
     // escrita por máquina. A origem do texto é que decide, não a forma da frase.
     reason: `Alterou ${listaLegivel(fields)}`,
-    payload: { fields },
+    // `fechamento_remarcado`: a data prevista JÁ existia e mudou. É um booleano,
+    // não o valor (ver acima) — basta para contar remarcações nos alertas de
+    // risco (lib/empresas/alertas-de-risco.ts). Preencher a data pela primeira
+    // vez não é remarcar.
+    payload: {
+      fields,
+      ...(fields.includes("expected_close_date") && (existing as { expected_close_date?: string | null }).expected_close_date
+        ? { fechamento_remarcado: true }
+        : {}),
+    },
   });
   if (!atividadeEdicao.ok) {
     // Rastro de mutação já ocorrida: falha BAIXO, mas contada (ver

@@ -1,4 +1,5 @@
 import type { ScoreBand } from "@/lib/kanban/score-band";
+import type { AlertaDeRisco } from "@/lib/empresas/alertas-de-risco";
 
 /**
  * Canonical Lead shape returned by the `/api/v1/leads/*` endpoints.
@@ -41,6 +42,8 @@ export interface Lead {
   account_id?: string | null;
   /** Derivado (não é coluna): nome da empresa, para o card e o dossiê. */
   account?: { id: string; name: string } | null;
+  /** Derivado (não é coluna): alertas de risco do negócio aberto, calculados no quadro. */
+  alertas?: AlertaDeRisco[];
   title: string;
   description: string | null;
   status: LeadStatus;
